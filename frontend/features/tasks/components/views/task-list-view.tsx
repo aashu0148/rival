@@ -15,6 +15,7 @@ import { useAuth } from "@/features/auth/contexts/auth-context"
 import { deleteTaskApi, updateTaskApi } from "../../services/tasks-api"
 import { useTasksQuery } from "../../hooks/use-tasks-query"
 import { useDebouncedValue } from "../../hooks/use-debounced-value"
+import { useTasksStream } from "../../hooks/use-tasks-stream"
 import { TaskListControls, type TaskListControlsValue } from "../common/task-list-controls"
 import { TaskRow } from "../common/task-row"
 
@@ -49,6 +50,38 @@ export function TaskListView() {
   )
 
   const { result, isLoading, error, refresh, setResult } = useTasksQuery({ token, query })
+
+  useTasksStream({
+    token,
+    onEvent: React.useCallback(
+      (event) => {
+        if (event.type === "task.deleted") {
+          setResult((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  items: prev.items.filter((t) => t.id !== event.taskId),
+                  total: Math.max(0, prev.total - 1),
+                }
+              : prev,
+          )
+          return
+        }
+        if (event.type === "task.updated") {
+          setResult((prev) =>
+            prev
+              ? { ...prev, items: prev.items.map((t) => (t.id === event.task.id ? event.task : t)) }
+              : prev,
+          )
+          return
+        }
+        if (event.type === "task.created") {
+          refresh()
+        }
+      },
+      [setResult, refresh],
+    ),
+  })
 
   async function handleComplete(task: Task): Promise<void> {
     if (!token) return
