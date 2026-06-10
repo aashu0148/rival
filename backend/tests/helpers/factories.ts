@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { API_ROUTES, type AuthResponse, type Task } from "shared";
+import { API_ROUTES, type AuthResponse, type Task } from "../../src/contract/index.js";
 
 export interface RegisteredUser {
   token: string;

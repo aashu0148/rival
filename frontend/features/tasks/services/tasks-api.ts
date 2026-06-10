@@ -7,7 +7,7 @@ import {
   type Task,
   type TaskActivity,
   type UpdateTaskInput,
-} from "shared"
+} from "@/lib/contract"
 import { apiRequest } from "@/lib/api-client"
 
 interface AuthedArgs {

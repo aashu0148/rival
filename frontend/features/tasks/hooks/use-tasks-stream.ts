@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { API_ROUTES, type TaskStreamEvent } from "shared"
+import { API_ROUTES, type TaskStreamEvent } from "@/lib/contract"
 import { config } from "@/lib/config"
 
 interface UseTasksStreamArgs {

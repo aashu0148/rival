@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import type { AuthResponse, AuthUser, LoginInput, SignupInput } from "shared";
+import type { AuthResponse, AuthUser, LoginInput, SignupInput } from "../../contract/index.js";
 import { config } from "../../config.js";
 import { AuthError, ConflictError } from "../../infra/errors.js";
 import { findUserByEmail, insertUser, type UserRow } from "./auth.repo.js";

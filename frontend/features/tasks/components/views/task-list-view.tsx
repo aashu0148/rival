@@ -8,7 +8,7 @@ import {
   TASK_STATUS,
   type ListTasksQuery,
   type Task,
-} from "shared"
+} from "@/lib/contract"
 import { Button } from "@/components/ui/button"
 import { ApiClientError } from "@/lib/api-client"
 import { useAuth } from "@/features/auth/contexts/auth-context"

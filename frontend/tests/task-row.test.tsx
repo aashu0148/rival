@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import type { Task } from "shared"
+import type { Task } from "@/lib/contract"
 import { TaskRow } from "@/features/tasks/components/common/task-row"
 
 const baseTask: Task = {

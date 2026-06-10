@@ -1,4 +1,4 @@
-import { API_ROUTES, type AuthResponse, type AuthUser, type LoginInput, type SignupInput } from "shared"
+import { API_ROUTES, type AuthResponse, type AuthUser, type LoginInput, type SignupInput } from "@/lib/contract"
 import { apiRequest } from "@/lib/api-client"
 
 export function signupApi(input: SignupInput): Promise<AuthResponse> {

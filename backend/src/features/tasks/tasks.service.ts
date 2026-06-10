@@ -1,4 +1,4 @@
-import { TASK_ACTIVITY_ACTION } from "shared";
+import { TASK_ACTIVITY_ACTION } from "../../contract/index.js";
 import type {
   CreateTaskInput,
   ListTasksQuery,
@@ -6,7 +6,7 @@ import type {
   Task,
   TaskActivity,
   UpdateTaskInput,
-} from "shared";
+} from "../../contract/index.js";
 import { NotFoundError } from "../../infra/errors.js";
 import {
   deleteTaskRow,

@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { API_ROUTES, loginSchema, signupSchema } from "shared";
+import { API_ROUTES, loginSchema, signupSchema } from "../../contract/index.js";
 import { getAuthUser, requireAuth } from "./auth.middleware.js";
 import { loginUser, signupUser } from "./auth.service.js";
 

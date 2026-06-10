@@ -5,7 +5,7 @@ import {
   PAGE_SIZE_DEFAULT,
   USER_ROLE,
   type ListTasksQuery,
-} from "shared"
+} from "@/lib/contract"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/auth/contexts/auth-context"
 import { useAdminTasksQuery } from "../../hooks/use-admin-tasks-query"

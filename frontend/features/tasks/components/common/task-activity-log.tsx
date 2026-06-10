@@ -5,7 +5,7 @@ import {
   TASK_ACTIVITY_ACTION,
   type TaskActivity,
   type TaskActivityAction,
-} from "shared"
+} from "@/lib/contract"
 import { ApiClientError } from "@/lib/api-client"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useAuth } from "@/features/auth/contexts/auth-context"

@@ -5,7 +5,7 @@ import {
   createTaskSchema,
   listTasksQuerySchema,
   updateTaskSchema,
-} from "shared";
+} from "../../contract/index.js";
 import { z } from "zod";
 import { getAuthUser, requireAdmin, requireAuth } from "../auth/auth.middleware.js";
 import {

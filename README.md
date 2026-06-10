@@ -10,7 +10,7 @@ A small full-stack task manager. Node.js + Fastify backend, Next.js 16 frontend,
 | Backend | Node.js + Fastify 5 + TypeScript | small dep footprint, good DX |
 | Database | PostgreSQL (Neon in production, local in dev/test) | extensions used: `pgcrypto`, `citext` |
 | Auth | JWT (HS256) via `jose` + `bcryptjs` for password hashing | stateless tokens, persisted on the FE in `localStorage` |
-| Validation | `zod` schemas in `shared/`, imported by both BE (server) and FE (forms) | single source of truth for the API contract |
+| Validation | `zod` schemas living in `backend/src/contract/` and `frontend/lib/contract/` (mirrored) | the same schema enforces both server input and form validation |
 | Realtime | Server-Sent Events (`/tasks/stream`) | one direction is all we need |
 | Tests | `vitest` (backend integration + frontend component) | one runner for both workspaces |
 
@@ -18,10 +18,11 @@ The repo is an npm workspaces monorepo:
 
 ```
 .
-├── shared/       # API contract: zod schemas, enums, route paths, response shapes
 ├── backend/      # Fastify server + migrations + integration tests
 └── frontend/     # Next.js app + component tests
 ```
+
+The API contract (zod schemas, enums, route paths, response shapes) lives in `backend/src/contract/` and is mirrored at `frontend/lib/contract/`. Keep them in sync when you change one.
 
 ## Setup
 
@@ -132,6 +133,7 @@ backend/
     ├── config.ts       only place process.env is read
     ├── server.ts       Fastify bootstrap, central error handler
     ├── infra/          logger (pino), db (pg.Pool), errors, migrate runner
+    ├── contract/       enums, zod schemas, API route paths, response types (mirror of frontend/lib/contract)
     ├── features/
     │   ├── auth/       routes / service / repo / jwt / middleware
     │   └── tasks/      routes / service / repo / SSE event bus
@@ -140,22 +142,20 @@ backend/
 frontend/
 ├── app/                routes (login, signup, tasks, tasks/new, tasks/[id]/edit, admin)
 ├── components/         shadcn UI primitives + theme provider + app shell
+├── lib/
+│   ├── api-client.ts   typed fetch wrapper
+│   ├── config.ts       only place NEXT_PUBLIC_* env vars are read
+│   └── contract/       mirror of backend/src/contract
 └── features/
     ├── auth/           context (localStorage hydration), services, views
     └── tasks/          services, hooks (query, stream, debounce), views, common UI
-
-shared/
-└── src/
-    ├── constants/      enums + API route paths
-    ├── schemas/        zod schemas (signup, login, create/update task, list query)
-    └── types/          API response shapes (Task, TaskActivity, etc.)
 ```
 
 ## Engineering guidelines
 
 This repo follows `engineering-guidelines.md`:
 
-- **SSOT** — enums, schemas, and route paths live only in `shared/`. Each workspace has exactly one `config.ts`.
+- **SSOT** — each workspace has exactly one `config.ts`. The API contract is intentionally duplicated between backend and frontend (a deliberate trade-off to avoid extra bundler plumbing); the two copies must be kept in sync by hand.
 - **Errors** — typed `AppError` hierarchy; one Fastify error handler converts to the JSON envelope.
 - **Logging** — structured pino, never `console.log`.
 - **Folder structure** — `features/` + cross-feature shared dirs.

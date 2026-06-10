@@ -13,7 +13,7 @@ import {
   type TaskPriority,
   type TaskStatus,
   type UpdateTaskInput,
-} from "shared"
+} from "@/lib/contract"
 import { ApiClientError } from "@/lib/api-client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"

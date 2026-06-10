@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { AuthUser } from "shared";
-import { USER_ROLE } from "shared";
+import type { AuthUser } from "../../contract/index.js";
+import { USER_ROLE } from "../../contract/index.js";
 import { AuthError, ForbiddenError } from "../../infra/errors.js";
 import { verifyAccessToken } from "./jwt.js";
 

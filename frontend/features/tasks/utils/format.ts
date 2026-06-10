@@ -1,4 +1,4 @@
-import { TASK_STATUS, type TaskPriority, type TaskStatus } from "shared"
+import { TASK_STATUS, type TaskPriority, type TaskStatus } from "@/lib/contract"
 
 export const STATUS_LABEL: Record<TaskStatus, string> = {
   [TASK_STATUS.TODO]: "To do",

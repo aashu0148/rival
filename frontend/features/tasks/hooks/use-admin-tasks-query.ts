@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import type { AdminTask, ListTasksQuery, PaginatedResponse } from "shared"
+import type { AdminTask, ListTasksQuery, PaginatedResponse } from "@/lib/contract"
 import { ApiClientError } from "@/lib/api-client"
 import { listAdminTasksApi } from "../services/tasks-api"
 

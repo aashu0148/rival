@@ -1,4 +1,4 @@
-import { TASK_STATUS, type TaskStatus } from "shared"
+import { TASK_STATUS, type TaskStatus } from "@/lib/contract"
 import { Badge } from "@/components/ui/badge"
 import { STATUS_LABEL } from "../../utils/format"
 

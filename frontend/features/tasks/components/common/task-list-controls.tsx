@@ -9,7 +9,7 @@ import {
   type TaskStatus,
   type TaskSortField,
   type SortOrder,
-} from "shared"
+} from "@/lib/contract"
 import { Input } from "@/components/ui/input"
 import { STATUS_LABEL } from "../../utils/format"
 

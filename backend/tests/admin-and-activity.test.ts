@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { API_ROUTES, type AdminTask, type AuthResponse, type PaginatedResponse, type TaskActivity } from "shared";
+import { API_ROUTES, type AdminTask, type AuthResponse, type PaginatedResponse, type TaskActivity } from "../src/contract/index.js";
 import { getApp, promoteToAdmin, resetDatabase, teardown } from "./helpers/test-app.js";
 import { createTaskFor, registerUser } from "./helpers/factories.js";
 

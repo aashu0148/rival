@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from "shared";
+import type { ApiErrorBody } from "@/lib/contract";
 import { config } from "./config";
 
 export class ApiClientError extends Error {

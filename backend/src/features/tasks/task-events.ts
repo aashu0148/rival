@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import type { TaskStreamEvent } from "shared";
+import type { TaskStreamEvent } from "../../contract/index.js";
 import { logger } from "../../infra/logger.js";
 
 const MAX_LISTENERS = 1000;

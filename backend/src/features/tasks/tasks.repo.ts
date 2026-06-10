@@ -8,7 +8,7 @@ import type {
   TaskActivityAction,
   TaskStatus,
   UpdateTaskInput,
-} from "shared";
+} from "../../contract/index.js";
 
 interface TaskRow {
   id: string;

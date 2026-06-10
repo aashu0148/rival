@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { Check, Pencil, Trash2 } from "lucide-react"
-import { TASK_STATUS, type Task } from "shared"
+import { TASK_STATUS, type Task } from "@/lib/contract"
 import { Button } from "@/components/ui/button"
 import { TaskStatusBadge } from "./task-status-badge"
 import { TaskPriorityBadge } from "./task-priority-badge"

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import type { AuthResponse, AuthUser, LoginInput, SignupInput } from "shared"
+import type { AuthResponse, AuthUser, LoginInput, SignupInput } from "@/lib/contract"
 import { STORAGE_KEY } from "@/lib/storage-keys"
 import { ApiClientError } from "@/lib/api-client"
 import { fetchMeApi, loginApi, signupApi } from "../services/auth-api"

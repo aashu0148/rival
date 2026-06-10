@@ -1,4 +1,4 @@
-import type { TaskPriority } from "shared"
+import type { TaskPriority } from "@/lib/contract"
 import { Badge } from "@/components/ui/badge"
 import { PRIORITY_LABEL } from "../../utils/format"
 

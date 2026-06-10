@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { API_ROUTES } from "shared";
+import { API_ROUTES } from "../src/contract/index.js";
 import { getApp, resetDatabase, teardown } from "./helpers/test-app.js";
 import { registerUser } from "./helpers/factories.js";
 

@@ -1,5 +1,5 @@
 import { pool } from "../../infra/db.js";
-import type { UserRole } from "shared";
+import type { UserRole } from "../../contract/index.js";
 
 export interface UserRow {
   id: string;

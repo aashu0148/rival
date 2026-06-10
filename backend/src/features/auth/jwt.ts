@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import type { UserRole } from "shared";
+import type { UserRole } from "../../contract/index.js";
 import { config } from "../../config.js";
 import { AuthError } from "../../infra/errors.js";
 
