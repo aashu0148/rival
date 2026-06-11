@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { BrandMark } from "@/components/brand-mark"
 import { useAuth } from "../../contexts/auth-context"
 
 type Mode = "login" | "signup"
@@ -73,7 +74,14 @@ export function AuthFormView({ mode }: AuthFormViewProps) {
   }
 
   return (
-    <Card className="w-full max-w-md">
+    <div className="flex w-full max-w-md flex-col items-center gap-6">
+      <Link href="/" className="flex flex-col items-center gap-1.5">
+        <BrandMark size="lg" />
+        <span className="text-muted-foreground text-xs tracking-wider uppercase">
+          A focused task manager
+        </span>
+      </Link>
+      <Card className="w-full">
       <CardHeader>
         <CardTitle>{heading}</CardTitle>
         <CardDescription>{subheading}</CardDescription>
@@ -110,7 +118,7 @@ export function AuthFormView({ mode }: AuthFormViewProps) {
               <p className="text-destructive text-xs">{fieldErrors.password}</p>
             )}
             {mode === "signup" && (
-              <p className="text-muted-foreground text-xs">Minimum 8 characters.</p>
+              <p className="text-muted-foreground text-xs">Minimum 6 characters.</p>
             )}
           </div>
           {submitError && (
@@ -134,6 +142,7 @@ export function AuthFormView({ mode }: AuthFormViewProps) {
           </p>
         </CardFooter>
       </form>
-    </Card>
+      </Card>
+    </div>
   )
 }

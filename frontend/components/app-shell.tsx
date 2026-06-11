@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "next/navigation"
 import { USER_ROLE } from "@/lib/contract"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { BrandMark } from "@/components/brand-mark"
 import { useAuth } from "@/features/auth/contexts/auth-context"
 
 const PUBLIC_PATHS = new Set(["/login", "/signup"])
@@ -47,8 +48,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="bg-background flex min-h-svh flex-col">
       <header className="bg-background/80 border-border sticky top-0 z-10 border-b backdrop-blur">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3">
-          <Link href="/tasks" className="font-mono text-base font-semibold tracking-tight">
-            rival.tasks
+          <Link href="/tasks" className="-m-1 p-1">
+            <BrandMark size="sm" />
           </Link>
           <nav className="flex items-center gap-1">
             <Link

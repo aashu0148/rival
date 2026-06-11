@@ -6,5 +6,5 @@ interface EditTaskPageProps {
 
 export default async function EditTaskPage({ params }: EditTaskPageProps) {
   const { id } = await params
-  return <TaskFormView mode="edit" taskId={id} />
+  return <TaskFormView taskId={id} />
 }

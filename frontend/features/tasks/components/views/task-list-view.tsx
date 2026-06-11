@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { Plus } from "lucide-react"
 import {
   PAGE_SIZE_DEFAULT,
@@ -18,6 +17,7 @@ import { useDebouncedValue } from "../../hooks/use-debounced-value"
 import { useTasksStream } from "../../hooks/use-tasks-stream"
 import { TaskListControls, type TaskListControlsValue } from "../common/task-list-controls"
 import { TaskRow } from "../common/task-row"
+import { CreateTaskDialog } from "../common/create-task-dialog"
 
 const INITIAL_CONTROLS: TaskListControlsValue = {
   status: "",
@@ -27,11 +27,12 @@ const INITIAL_CONTROLS: TaskListControlsValue = {
 }
 
 export function TaskListView() {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
   const [controls, setControls] = React.useState<TaskListControlsValue>(INITIAL_CONTROLS)
   const [page, setPage] = React.useState(1)
   const debouncedSearch = useDebouncedValue(controls.search.trim(), 250)
   const [actionError, setActionError] = React.useState<string | null>(null)
+  const [isCreateOpen, setIsCreateOpen] = React.useState(false)
 
   React.useEffect(() => {
     setPage(1)
@@ -123,24 +124,31 @@ export function TaskListView() {
   const totalPages = result ? Math.max(1, Math.ceil(result.total / result.pageSize)) : 1
   const items = result?.items ?? []
   const isEmpty = !isLoading && !error && items.length === 0
+  const greeting = greetingFor(new Date())
+  const firstName = user?.email.split("@")[0] ?? "there"
 
   return (
-    <section className="flex flex-col gap-5">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Your tasks</h1>
-          {result && (
-            <p className="text-muted-foreground text-xs">
-              {result.total} {result.total === 1 ? "task" : "tasks"}
+    <section className="flex flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <p className="text-muted-foreground text-xs tracking-wider uppercase">
+          {greeting}
+        </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Hi <span className="font-mono">{firstName}</span>
+            </h1>
+            <p className="text-muted-foreground mt-0.5 text-sm">
+              {result === null
+                ? "Loading your tasks…"
+                : describeOverview(result.total, items, controls.status, debouncedSearch)}
             </p>
-          )}
-        </div>
-        <Button asChild>
-          <Link href="/tasks/new">
+          </div>
+          <Button onClick={() => setIsCreateOpen(true)}>
             <Plus /> New task
-          </Link>
-        </Button>
-      </div>
+          </Button>
+        </div>
+      </header>
 
       <TaskListControls value={controls} onChange={setControls} />
 
@@ -158,7 +166,11 @@ export function TaskListView() {
       ) : isLoading && !result ? (
         <LoadingState />
       ) : isEmpty ? (
-        <EmptyState search={debouncedSearch} status={controls.status} />
+        <EmptyState
+          search={debouncedSearch}
+          status={controls.status}
+          onCreate={() => setIsCreateOpen(true)}
+        />
       ) : (
         <>
           <ul className="flex flex-col gap-2">
@@ -196,8 +208,33 @@ export function TaskListView() {
           )}
         </>
       )}
+
+      <CreateTaskDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} onCreated={refresh} />
     </section>
   )
+}
+
+function greetingFor(now: Date): string {
+  const h = now.getHours()
+  if (h < 5) return "Late night"
+  if (h < 12) return "Good morning"
+  if (h < 17) return "Good afternoon"
+  if (h < 21) return "Good evening"
+  return "Winding down"
+}
+
+function describeOverview(
+  total: number,
+  items: Task[],
+  status: TaskListControlsValue["status"],
+  search: string,
+): string {
+  if (search) return `${total} ${total === 1 ? "match" : "matches"} for "${search}"`
+  if (status) return `${total} ${total === 1 ? "task" : "tasks"} with this status`
+  if (total === 0) return "Your day is clear."
+  const open = items.filter((t) => t.status !== TASK_STATUS.DONE).length
+  if (open === 0) return `${total} ${total === 1 ? "task" : "tasks"} — all done`
+  return `${open} open · ${total} total`
 }
 
 function LoadingState() {
@@ -206,7 +243,7 @@ function LoadingState() {
       {[0, 1, 2, 3].map((i) => (
         <li
           key={i}
-          className="bg-muted/40 h-[68px] animate-pulse rounded-lg border"
+          className="bg-muted/40 h-[72px] animate-pulse rounded-md border"
         />
       ))}
     </ul>
@@ -215,7 +252,7 @@ function LoadingState() {
 
 function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="bg-destructive/5 text-destructive flex flex-col items-start gap-2 rounded-lg border border-dashed p-6 text-sm">
+    <div className="bg-destructive/5 text-destructive flex flex-col items-start gap-2 rounded-md border border-dashed p-6 text-sm">
       <p>{message}</p>
       <Button size="sm" variant="outline" onClick={onRetry}>
         Try again
@@ -227,24 +264,26 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
 function EmptyState({
   search,
   status,
+  onCreate,
 }: {
   search: string
   status: TaskListControlsValue["status"]
+  onCreate: () => void
 }) {
   const filtered = Boolean(search || status)
   return (
-    <div className="text-muted-foreground bg-muted/30 flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center text-sm">
-      <p className="font-medium">
-        {filtered ? "No tasks match your filters." : "No tasks yet."}
+    <div className="text-muted-foreground bg-muted/20 flex flex-col items-center gap-2 rounded-md border border-dashed p-10 text-center text-sm">
+      <p className="text-foreground font-medium">
+        {filtered ? "No tasks match your filters" : "Nothing on your plate"}
       </p>
       <p>
         {filtered
           ? "Try clearing your search or status filter."
-          : "Create your first task to get started."}
+          : "Add a task to get started."}
       </p>
       {!filtered && (
-        <Button asChild className="mt-2">
-          <Link href="/tasks/new">Create your first task</Link>
+        <Button className="mt-2" onClick={onCreate}>
+          <Plus /> Add your first task
         </Button>
       )}
     </div>

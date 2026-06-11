@@ -24,15 +24,15 @@ describe("TaskRow", () => {
     expect(screen.getByText("High")).toBeInTheDocument()
   })
 
-  it("calls onComplete with the task when the check button is clicked", async () => {
+  it("calls onComplete when the checkbox is clicked", async () => {
     const onComplete = vi.fn()
     const user = userEvent.setup()
     render(<TaskRow task={baseTask} onComplete={onComplete} onDelete={() => {}} />)
-    await user.click(screen.getByRole("button", { name: "Mark as done" }))
+    await user.click(screen.getByRole("checkbox", { name: "Mark as done" }))
     expect(onComplete).toHaveBeenCalledWith(baseTask)
   })
 
-  it("hides the complete button once the task is done", () => {
+  it("renders a disabled, checked checkbox when the task is done", () => {
     render(
       <TaskRow
         task={{ ...baseTask, status: "done" }}
@@ -40,7 +40,9 @@ describe("TaskRow", () => {
         onDelete={() => {}}
       />,
     )
-    expect(screen.queryByRole("button", { name: "Mark as done" })).toBeNull()
+    const checkbox = screen.getByRole("checkbox") as HTMLButtonElement
+    expect(checkbox).toBeDisabled()
+    expect(checkbox.getAttribute("aria-checked")).toBe("true")
   })
 
   it("calls onDelete with the task when the trash button is clicked", async () => {

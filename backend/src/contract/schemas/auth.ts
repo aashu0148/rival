@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const EMAIL_MAX = 254;
-export const PASSWORD_MIN = 8;
+export const PASSWORD_MIN = 6;
 export const PASSWORD_MAX = 128;
 
 export const signupSchema = z.object({
