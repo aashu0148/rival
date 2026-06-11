@@ -2,17 +2,44 @@
 
 A small full-stack task manager. Node.js + Fastify backend, Next.js 16 frontend, PostgreSQL, JWT auth, real-time updates over SSE.
 
+## Demo credentials
+
+The live demo has two seeded accounts so you can see both sides of the app without signing up.
+
+| Role | Email | Password | What they see |
+|---|---|---|---|
+| Normal user | `demo@rival.app` | `demo1234` | Only their own tasks. Standard CRUD + filter / search / sort / pagination, real-time updates, optimistic complete & delete, per-task activity log. |
+| Admin | `admin@rival.app` | `admin1234` | Same as above, plus an **Admin** link in the header that opens a read-only feed of every user's tasks (with the owner's email next to each one). Useful for support / moderation. |
+
+Both accounts come pre-seeded with seven meaningful tasks each — a mix of statuses, priorities, and due dates (some overdue, some upcoming, some without a date).
+
+### Admin vs normal user — the actual difference
+
+- Both go through the same `/auth/signup` and `/auth/login` flow.
+- The role lives on `users.role` (`'user'` or `'admin'`) and is baked into the JWT at login time.
+- Every task endpoint scopes by `user_id` from the token, so a normal user literally cannot read or modify another user's task — they get a 404, not a 403, so the existence of the resource isn't even leaked.
+- The `/admin/tasks` route is gated by a separate `requireAdmin` preHandler that checks the JWT's role claim and 403s otherwise.
+- An admin who edits / completes / deletes their *own* tasks still only sees their own row in the regular task list; the admin view is a read-only listing across users.
+
+To promote an existing user to admin in psql:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
+```
+
+They'll need to sign out and back in for the new role to take effect (JWT is reissued at login).
+
 ## Stack
 
-| Layer | Choice | Why |
-|---|---|---|
-| Frontend | Next.js 16 (App Router), React 19, Tailwind v4, shadcn primitives | matches the repo scaffold |
-| Backend | Node.js + Fastify 5 + TypeScript | small dep footprint, good DX |
-| Database | PostgreSQL (Neon in production, local in dev/test) | extensions used: `pgcrypto`, `citext` |
-| Auth | JWT (HS256) via `jose` + `bcryptjs` for password hashing | stateless tokens, persisted on the FE in `localStorage` |
-| Validation | `zod` schemas living in `backend/src/contract/` and `frontend/lib/contract/` (mirrored) | the same schema enforces both server input and form validation |
-| Realtime | Server-Sent Events (`/tasks/stream`) | one direction is all we need |
-| Tests | `vitest` (backend integration + frontend component) | one runner for both workspaces |
+| Layer | Choice |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, Tailwind v4, shadcn primitives |
+| Backend | Node.js + Fastify 5 + TypeScript |
+| Database | PostgreSQL (Neon in production, local in dev/test) — uses `pgcrypto`, `citext` |
+| Auth | JWT (HS256) via `jose` + `bcryptjs`, persisted on the FE in `localStorage` |
+| Validation | `zod` schemas mirrored at `backend/src/contract/` and `frontend/lib/contract/` |
+| Realtime | Server-Sent Events (`/tasks/stream`) |
+| Tests | `vitest` (backend integration + frontend component) |
 
 The repo is an npm workspaces monorepo:
 
@@ -75,13 +102,7 @@ npm run dev:backend    # http://localhost:4000
 npm run dev:frontend   # http://localhost:3000
 ```
 
-Sign up at `/signup`. Create a few tasks. To try the admin view, promote yourself in psql:
-
-```sql
-UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
-```
-
-Then sign out and back in (the JWT carries the role, so a fresh login is needed). An "Admin" link appears in the header.
+Sign up at `/signup`, or log in with the demo credentials above.
 
 ## Tests
 
@@ -119,10 +140,10 @@ Errors are returned as `{ error: { code, message, details? } }` with a matching 
 - Dark mode toggle in the header (powered by `next-themes`).
 - CI via GitHub Actions running backend + frontend tests on push.
 
-## Bonus features skipped (and why)
+## Bonus features skipped
 
-- **Docker / docker-compose** — not in scope for this submission per the brief.
-- **Task attachments** — requires a blob store (S3 / R2 / Supabase storage) that isn't part of the setup. Adding it without that backing service would just be a stub. If we wire one up later, the activity log already supports a fifth action type, so attaching files would slot in cleanly.
+- Docker / docker-compose
+- Task attachments
 
 ## Layout
 
@@ -140,8 +161,8 @@ backend/
     └── shared/http/    error handler
 
 frontend/
-├── app/                routes (login, signup, tasks, tasks/new, tasks/[id]/edit, admin)
-├── components/         shadcn UI primitives + theme provider + app shell
+├── app/                routes (login, signup, tasks, tasks/[id]/edit, admin)
+├── components/         shadcn UI primitives + theme provider + app shell + brand mark
 ├── lib/
 │   ├── api-client.ts   typed fetch wrapper
 │   ├── config.ts       only place NEXT_PUBLIC_* env vars are read
@@ -150,14 +171,3 @@ frontend/
     ├── auth/           context (localStorage hydration), services, views
     └── tasks/          services, hooks (query, stream, debounce), views, common UI
 ```
-
-## Engineering guidelines
-
-This repo follows `engineering-guidelines.md`:
-
-- **SSOT** — each workspace has exactly one `config.ts`. The API contract is intentionally duplicated between backend and frontend (a deliberate trade-off to avoid extra bundler plumbing); the two copies must be kept in sync by hand.
-- **Errors** — typed `AppError` hierarchy; one Fastify error handler converts to the JSON envelope.
-- **Logging** — structured pino, never `console.log`.
-- **Folder structure** — `features/` + cross-feature shared dirs.
-- **Naming** — kebab-case files, camelCase identifiers, PascalCase types, SCREAMING_SNAKE for constants.
-- **Comments** — only where the *why* is non-obvious.

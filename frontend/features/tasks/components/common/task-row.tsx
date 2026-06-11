@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Pencil, Trash2 } from "lucide-react"
+import { Check, Pencil, Trash2 } from "lucide-react"
 import { TASK_STATUS, type Task } from "@/lib/contract"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -41,37 +41,6 @@ export function TaskRow({ task, onComplete, onDelete }: TaskRowProps) {
         aria-hidden
       />
 
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={isDone}
-        aria-label={isDone ? "Mark as not done" : "Mark as done"}
-        onClick={() => (!isDone ? onComplete(task) : undefined)}
-        disabled={isDone}
-        className={cn(
-          "border-input flex size-5 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
-          "focus-visible:border-brand focus-visible:ring-brand/20 focus-visible:ring-[3px] outline-none",
-          isDone
-            ? "bg-foreground border-foreground text-background"
-            : "hover:border-brand hover:bg-brand/5",
-        )}
-      >
-        {isDone && (
-          <svg
-            viewBox="0 0 16 16"
-            className="size-3"
-            aria-hidden
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M3 8.5l3.5 3.5L13 4.5" />
-          </svg>
-        )}
-      </button>
-
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
           href={`/tasks/${task.id}/edit`}
@@ -105,7 +74,18 @@ export function TaskRow({ task, onComplete, onDelete }: TaskRowProps) {
         </div>
       </div>
 
-      <div className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 sm:flex sm:items-center sm:gap-0.5">
+      <div className="flex items-center gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+        {!isDone && (
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label="Mark as done"
+            onClick={() => onComplete(task)}
+            className="hover:text-brand"
+          >
+            <Check />
+          </Button>
+        )}
         <Button asChild size="icon-sm" variant="ghost" aria-label="Edit task">
           <Link href={`/tasks/${task.id}/edit`}>
             <Pencil />
